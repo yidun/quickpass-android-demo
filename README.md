@@ -8,9 +8,9 @@
 | 本机校验 | 用户输入手机号码，服务端携带手机号码和 token 去运营商网关进行校验比对，返回的校验结果是用户当前流量卡号码与服务端携带的手机号码是否一致 |
 
 ## 兼容性
-| 条目        | 说明                                                                      |
-| ----------- | -----------------------------------------------------------------------  |
-| 适配版本    | minSdkVersion 19 及以上版本                                                 |
+| 条目        | 说明                     |
+| ----------- |------------------------|
+| 适配版本    | minSdkVersion 21 及以上版本 |
 
 ## 注意事项
 <font color=red>***和其他易盾产品一起使用需要考虑版本兼容性，若同时接多个易盾sdk，需要测试回归下是否有异常***</font>
@@ -49,7 +49,7 @@ implementation 'io.github.yidun:quicklogin:3.6.1.4'
 ```
 ### 本地手动依赖
 
-#### 获取 SDK 
+#### 获取 SDK
 
 从易盾官网下载号码认证 sdk 的 aar 包 [包地址](https://github.com/yidun/quickpass-android-demo/tree/master/SDK)
 
@@ -116,6 +116,8 @@ SDK内部权限说明
 -keep class com.unicom.online.account.shield.** {*;}
 -dontwarn com.unicom.online.account.kernel.**
 -keep class com.unicom.online.account.kernel.** {*;}
+-dontwarn com.hihonor.**
+-keep class com.hihonor.** {*;}
 -keep class cn.com.chinatelecom.account.**{*;}
 -keep public class * extends android.view.View
 -keep class com.netease.nis.quicklogin.entity.**{*;}
@@ -244,6 +246,8 @@ demo使用注意事项：
 ### 1. 初始化
 
 使用拉取授权页功能前必须先进行初始化操作，建议放在 Application 的 onCreate() 方法中
+
+> 初始化时会异步预热号码认证域名（一次 `GET` 请求，约 250~300ms，后台执行、失败静默），用于降低首次预取号的网络耗时；不需要预热可在反馈中说明
 
 #### 代码说明
 
@@ -387,6 +391,8 @@ quickLogin.setUnifyUiConfig(UnifyUiConfig uiConfig)
 ##### 注意
 - 以下所有 API 接口中涉及到图标，样式等资源名称的形参，均表示资源名，且该资源需要放置在 drawable 目录下
 - 以下所有 API 接口中如果涉及到顶部偏移和底部偏移的接口，顶部都是相对导航栏底部而言，底部都是相对屏幕底部而言
+- 配置对象会被 SDK 长期持有以支持复用，请使用 `Application` 上下文构建：`builder.build(getApplicationContext())`；通过 `setLoadingView` / `setBackgroundShadowView` / `addCustomView` 传入的自定义 View 也请使用 `Application` 上下文创建，否则该页面无法释放`
+- 若使用了 Activity 上下文创建自定义 View，SDK 会在设置配置时输出告警日志，请按提示调整
 
 ##### 状态栏
 | 方法                   | 参数                       | 说明 |
